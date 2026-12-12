@@ -80,6 +80,19 @@ class PaymentTests(unittest.TestCase):
         self.assertEqual(c.store.get("invoices", iid)["status"], "paid")
         self.assertEqual([a["kind"] for a in c.pending()], ["refund_excess"])
 
+    def test_underpayment_goes_to_person_and_pauses(self):
+        c = make()
+        iid = invoice(c)
+        short = PaymentEvent("stablepay", "sp_1", iid, 40000, "USD", partial=True)
+        self.assertEqual(c.record_payment(short)["outcome"], "needs_review")
+        self.assertEqual(c.record_payment(short), {"outcome": "duplicate"})
+        self.assertEqual([a["kind"] for a in c.pending()], ["check_payment"])
+        self.assertEqual(c.store.get("invoices", iid)["paid"], 0)
+        self.assertEqual(c.run_dunning(), [])
+        # The customer sends the rest and the gateway completes the same checkout.
+        self.assertEqual(c.record_payment(PaymentEvent("stablepay", "sp_1", iid, 100000, "USD"))["status"], "paid")
+        self.assertEqual(c.pending(), [])
+
     def test_currency_mismatch_and_method_availability(self):
         c = make()
         iid = invoice(c, currency="EUR")

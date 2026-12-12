@@ -124,6 +124,12 @@ class WebhookTests(unittest.TestCase):
         with self.assertRaises(WebhookError):
             self.usdc.parse_webhook(body, {"Stablepay-Signature": sig.replace("t=", "t=1")}, 1000)
         self.assertFalse(self.usdc.supports("EUR"))
+        short = {"type": "invoice.underpaid", "data": {"id": "sp_10", "amount_requested": "12.500000",
+                                                       "received_confirmed": "3.009999",
+                                                       "metadata": {"ar_invoice_id": "inv_1"}}}
+        body, sig = signed(SP_SECRET, short, 1000)
+        ev = self.usdc.parse_webhook(body, {"Stablepay-Signature": sig}, 1000)
+        self.assertEqual((ev.amount, ev.partial), (300, True))  # rounded down, never credited as paid in full
 
 
 class TriageTests(unittest.TestCase):
