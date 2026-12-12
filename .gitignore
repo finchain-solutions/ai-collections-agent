@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.venv/
+.env
+config.json
+*.db
+*.db-shm
+*.db-wal
+.idea/
+.vscode/
+outbox/
