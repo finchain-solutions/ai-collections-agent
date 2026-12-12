@@ -1,0 +1,26 @@
+{
+  "database": "arcollect.db",
+  "company": "FinChain Solutions",
+  "from_email": "ar@your-company.example",
+  "public_url": "https://pay.your-company.example",
+  "host": "127.0.0.1",
+  "port": 8090,
+  "policy_file": "policy.example.json",
+  "dunning_interval_minutes": 15,
+  "mail": {"mode": "folder", "folder": "outbox"},
+  "ai": {"engine": "claude", "model": "claude-opus-5-5", "triage_effort": "medium", "draft_effort": "high"},
+  "stripe": {
+    "secret_key_env": "STRIPE_SECRET_KEY",
+    "webhook_secret_env": "STRIPE_WEBHOOK_SECRET",
+    "success_url": "https://pay.your-company.example/thanks",
+    "cancel_url": "https://pay.your-company.example/cancelled"
+  },
+  "stablepay": {
+    "base_url": "https://stablepay.your-company.example",
+    "api_key_env": "STABLEPAY_API_KEY",
+    "webhook_secret_env": "STABLEPAY_WEBHOOK_SECRET",
+    "chain_id": 8453,
+    "token": "USDC",
+    "currencies": ["USD"]
+  }
+}

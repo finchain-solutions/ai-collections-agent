@@ -1,0 +1,22 @@
+{
+  "schedule": [
+    {"day": -3, "template": "upcoming"},
+    {"day": 1, "template": "overdue_1"},
+    {"day": 7, "template": "overdue_2"},
+    {"day": 14, "template": "firm"},
+    {"day": 30, "template": "final"}
+  ],
+  "min_days_between_messages": 3,
+  "send_weekdays": [0, 1, 2, 3, 4],
+  "send_hours": [8, 18],
+  "escalate_after_days": 45,
+  "promise_grace_days": 2,
+  "max_promise_days": 30,
+  "auto_send_intents": ["promise_to_pay", "payment_claimed", "request_info", "out_of_office"],
+  "auto_send_dispute_replies": false,
+  "max_concession_pct": 10,
+  "max_installments": 3,
+  "min_first_installment_pct": 30,
+  "pay_link_ttl_days": 45,
+  "usdc_currencies": ["USD"]
+}
