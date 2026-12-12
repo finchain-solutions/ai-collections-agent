@@ -156,6 +156,7 @@ arcollect serve --config config.example.json      # HTTP API + reminder loop eve
   `https://your-host/webhooks/stripe`.
 - **USDC/USDT**: run [stablecoin-payment-gateway](https://github.com/finchain-solutions/stablecoin-payment-gateway)
   and set its webhook to `https://your-host/webhooks/stablepay`. USDC is offered only for USD invoices (1:1).
+  An underpayment is not booked automatically: it creates a *check payment* task and pauses reminders.
 
 ### HTTP API
 
@@ -202,7 +203,7 @@ arcollect/
   mailer.py      SMTP / folder / memory mailers
   store.py       SQLite + hash-chained audit log
   api.py         HTTP server          cli.py  command line          demo.py  the demo
-tests/           44 tests: dunning, payments, inbound flows, guardrails, Claude request shape, HTTP API
+tests/           45 tests: dunning, payments, inbound flows, guardrails, Claude request shape, HTTP API
 ```
 
 ## Tests
