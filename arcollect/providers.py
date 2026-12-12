@@ -17,7 +17,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from dataclasses import dataclass
-from decimal import Decimal
+from decimal import ROUND_DOWN, Decimal
 
 from .money import exponent, plain, to_minor
 
@@ -38,6 +38,7 @@ class PaymentEvent:
     amount: int           # minor units of `currency`
     currency: str
     note: str = ""
+    partial: bool = False  # money arrived but the checkout was not completed: a person matches it
 
 
 def http_json(method: str, url: str, data: bytes | None, headers: dict, timeout: float = 20.0):
@@ -173,7 +174,7 @@ class StablepayUSDC:
                                  self.tolerance, now):
             raise WebhookError("Bad Stablepay signature")
         event = json.loads(body)
-        if event.get("type") not in ("invoice.paid", "invoice.overpaid"):
+        if event.get("type") not in ("invoice.paid", "invoice.overpaid", "invoice.underpaid"):
             return None
         data = event["data"]
         invoice_id = (data.get("metadata") or {}).get("ar_invoice_id")
@@ -181,7 +182,10 @@ class StablepayUSDC:
             return None
         currency = next(iter(sorted(self.currencies)))
         # Credit what was asked for; an overpayment's excess is flagged for a refund, not credited.
-        requested = Decimal(str(data["amount_requested"])).quantize(Decimal(1).scaleb(-exponent(currency)))
+        partial = event["type"] == "invoice.underpaid"
+        received = Decimal(str(data["received_confirmed" if partial else "amount_requested"]))
+        amount = to_minor(str(received.quantize(Decimal(1).scaleb(-exponent(currency)), rounding=ROUND_DOWN)), currency)
+        if amount <= 0:
+            return None
         note = f"overpaid by {data.get('excess')} {data.get('token')}" if event["type"] == "invoice.overpaid" else ""
-        return PaymentEvent("stablepay", data["id"], invoice_id, to_minor(str(requested), currency),
-                            currency, note)
+        return PaymentEvent("stablepay", data["id"], invoice_id, amount, currency, note, partial)

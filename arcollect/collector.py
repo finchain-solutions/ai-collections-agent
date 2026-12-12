@@ -534,6 +534,8 @@ class Collector:
 
     def record_payment(self, event) -> dict:
         """Apply a verified provider event. Idempotent: the same provider reference is counted once."""
+        if event.partial:
+            return self._flag_partial(event)
         with self.store.transaction():
             if self.store.payment_exists(event.provider, event.provider_ref):
                 return {"outcome": "duplicate"}
@@ -571,6 +573,24 @@ class Collector:
         self._send(inv, customer, f"Payment received for invoice {inv['number']}", text, html, "receipt")
         return {"outcome": "applied", "invoice": inv["number"], "status": inv["status"],
                 "balance": plain(left, inv["currency"])}
+
+    def _flag_partial(self, event) -> dict:
+        """An underpayment is not booked (the rest may still arrive and complete the checkout).
+        A person is asked to match it, and reminders pause so the customer is not chased meanwhile."""
+        with self.store.transaction():
+            inv = self.store.get("invoices", event.invoice_id)
+            if not inv:
+                raise NotFound("Payment for an unknown invoice")
+            ref = f"{event.provider}:{event.provider_ref}"
+            if any(a["payload"].get("ref") == ref for a in self.store.actions(invoice_id=inv["id"], limit=1000)):
+                return {"outcome": "duplicate"}
+            amount = fmt(event.amount, event.currency)
+            self._queue("check_payment", f"Underpayment of {amount} received: match it by hand", inv["id"],
+                        {"ref": ref, "amount": plain(event.amount, event.currency)})
+            customer = self.store.get("customers", inv["customer_id"])
+            today = self.local_now(customer).date()
+            self._set(inv, paused_until=(today + dt.timedelta(days=self.policy.payment_claim_pause_days)).isoformat())
+        return {"outcome": "needs_review", "invoice": inv["number"]}
 
     # ------------------------------------------------------------------ pay links
     def checkout_page(self, token: str) -> dict:
