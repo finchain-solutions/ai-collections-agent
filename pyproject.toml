@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "arcollect"
+version = "0.1.0"
+description = "AI accounts-receivable collections: reminders, reply triage, disputes, and card or USDC pay links"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{name = "FinChain Solutions"}]
+keywords = ["accounts-receivable", "collections", "dunning", "invoices", "disputes", "ai", "claude", "usdc", "stripe", "fintech"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Financial and Insurance Industry",
+    "Programming Language :: Python :: 3",
+    "Topic :: Office/Business :: Financial :: Accounting",
+]
+dependencies = []
+
+[project.optional-dependencies]
+ai = ["anthropic"]
+
+[project.urls]
+Homepage = "https://finchain-solutions.com"
+Repository = "https://github.com/finchain-solutions/ai-collections-agent"
+
+[project.scripts]
+arcollect = "arcollect.cli:main"
+
+[tool.setuptools]
+packages = ["arcollect"]
