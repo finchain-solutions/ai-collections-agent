@@ -65,12 +65,12 @@ def _signed_header_ok(secret: str, body: bytes, header: str, tolerance: float, n
             timestamp = value
         elif key == sig_key:
             candidates.append(value)
-    if not timestamp or not timestamp.isdigit() or not candidates:
+    if not timestamp or not (timestamp.isascii() and timestamp.isdigit()) or not candidates:
         return False
     if abs(now - int(timestamp)) > tolerance:
         return False
     expected = hmac.new(secret.encode(), timestamp.encode() + b"." + body, hashlib.sha256).hexdigest()
-    return any(hmac.compare_digest(expected, c) for c in candidates)
+    return any(hmac.compare_digest(expected.encode(), c.encode()) for c in candidates)
 
 
 class StripeCheckout:

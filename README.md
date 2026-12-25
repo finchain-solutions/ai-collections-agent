@@ -203,7 +203,7 @@ arcollect/
   mailer.py      SMTP / folder / memory mailers
   store.py       SQLite + hash-chained audit log
   api.py         HTTP server          cli.py  command line          demo.py  the demo
-tests/           45 tests: dunning, payments, inbound flows, guardrails, Claude request shape, HTTP API
+tests/           47 tests: dunning, payments, inbound flows, guardrails, Claude request shape, HTTP API
 ```
 
 ## Tests

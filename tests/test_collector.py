@@ -1,14 +1,34 @@
+import os
+import tempfile
 import unittest
 
 from helpers import STRIPE_WHSEC, invoice, last_to, link, make, reply_to, signed
 
 from arcollect.ai import AIUnavailable, RulesAI
 from arcollect.collector import CollectorError, Conflict
-from arcollect.providers import PaymentEvent
+from arcollect.paylinks import LinkError, read_token
+from arcollect.providers import PaymentEvent, _signed_header_ok
 
 
 def kinds(sent):
     return [s["kind"] for s in sent]
+
+
+class InputTests(unittest.TestCase):
+    def test_csv_saved_by_excel(self):
+        c = make()
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "invoices.csv")
+            with open(path, "w", encoding="utf-8-sig") as fh:  # with a byte order mark
+                fh.write("customer_name,customer_email,contact_name,number,currency,amount,issued_on,due_on\n"
+                         "Cust,ap@cust.example,Ann,INV-9,USD,10.00,2026-10-01,2026-11-05\n")
+            self.assertEqual(c.import_csv(path), 1)
+
+    def test_non_ascii_signatures_are_refused_not_raised(self):
+        self.assertFalse(_signed_header_ok("secret", b"{}", "t=1000,v1=\u00e9", 300, 1000))
+        self.assertFalse(_signed_header_ok("secret", b"{}", "t=\u00b2,v1=aa", 300, 1000))
+        with self.assertRaises(LinkError):
+            read_token(b"k" * 32, "body.\u00e9", 0)
 
 
 class DunningTests(unittest.TestCase):

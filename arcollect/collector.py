@@ -115,7 +115,7 @@ class Collector:
     def import_csv(self, path: str) -> int:
         """Columns: customer_name, customer_email, contact_name, number, currency, amount, issued_on, due_on."""
         count = 0
-        with open(path, newline="", encoding="utf-8") as fh:
+        with open(path, newline="", encoding="utf-8-sig") as fh:
             for row in csv.DictReader(fh):
                 email = row["customer_email"].strip().lower()
                 found = self.store.rows("SELECT id FROM customers WHERE email=?", (email,))

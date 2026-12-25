@@ -46,7 +46,7 @@ def read_token(secret, token: str, now: float) -> dict:
         expected = _b64(hmac.new(_key(secret), body.encode(), hashlib.sha256).digest())
     except ValueError:
         raise LinkError("Malformed pay link") from None
-    if not hmac.compare_digest(sig, expected):
+    if not hmac.compare_digest(sig.encode(), expected.encode()):
         raise LinkError("Invalid pay link signature")
     try:
         payload = json.loads(_unb64(body))
